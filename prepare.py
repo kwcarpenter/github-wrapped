@@ -3,7 +3,7 @@
 import datetime as dt, json, statistics, sys
 from collections import Counter, defaultdict
 
-from common import CONFIG, HERE, RAW, YEAR
+from common import CONFIG, HERE, PUBLIC, RAW, YEAR
 
 # Repos whose commits are written by automation, so they say nothing about the person.
 AUTOMATED = set(CONFIG.get("automatedRepos", []))
@@ -20,6 +20,29 @@ def when(s):
 
 def repo(p):
     return p["repository"]["nameWithOwner"]
+
+
+
+
+def redact(data):
+    """Take out every private repo name and PR title, and people only seen in private repos."""
+    records = raw["prs"] + raw["reviews"]
+    private = {repo(p) for p in records if p["repository"]["isPrivate"]}
+    open_titles = {p["title"] for p in raw["prs"] if repo(p) not in private}
+    seen = {p["author"]["login"] for p in raw["reviews"] if p["author"] and repo(p) not in private}
+    ranked = Counter(p["r"] for p in data["prs"] if p["r"] in private).most_common()
+    alias = {r: f"private/private repo {k}" for k, (r, _) in enumerate(ranked, 1)}
+    for p in data["prs"]:
+        if p["r"] in private:
+            p["r"] = alias[p["r"]]
+            p["t"] = "Private PR"
+    push, big = data["push"], data["biggest"]
+    push["repos"] = [alias.get(r, r) for r in push["repos"]]
+    if push["title"] not in open_titles:
+        push["title"] = "the same change"
+    if big and big["r"] in private:
+        big.update(t="Private PR", r=alias[big["r"]], n=0)
+    data["people"] = [[who if who in seen else "a teammate", n] for who, n in data["people"]]
 
 
 viewer = raw["viewer"]
@@ -74,5 +97,7 @@ data = {
 }
 if not data["total"]:
     sys.exit(f"{viewer['login']} has no contributions in {YEAR}, so there is nothing to wrap.")
+if PUBLIC:
+    redact(data)
 (HERE / "data.json").write_text(json.dumps(data, ensure_ascii=False) + "\n", encoding="utf-8")
 print({k: v for k, v in data.items() if k not in ("days", "prs", "people", "push")})

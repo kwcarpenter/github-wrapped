@@ -23,6 +23,7 @@ const h1 = (t, cls = '') => `<h1 class="${cls}">${t}</h1>`
 const num = n => `<h1 class="num" style="--len:${fmt(n).length}"><span data-n="${n}">${fmt(n)}</span></h1>`
 const key = list => `<div class="key">${list.map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('')}</div>`
 const streak = D.streak[0] < 2 ? '' : ` Your longest streak is ${D.streak[0]} days${live ? `. It started ${longDate(D.streak[1])} and it's still going.` : `, ${longDate(D.streak[1])} to ${longDate(D.streak[2])}.`}`
+const named = r => r.startsWith('private repo ') ? 'a private repo' : r
 const big = D.biggest, top = D.people[0]
 
 // A slide with too little behind it returns false and is left out.
@@ -42,7 +43,7 @@ const SLIDES = [
     if (D.prs.length < 10 || D.repos < 2) return false
     const L = Y.race()
     return { id: 'race', bg: '#7a1fd1', ink: '#ffffff', rot: [.16, .3], sec: 15, L, html: h1('The race for your top repo'),
-      late: [10.2, h1(`<span class="${L.winner.length < 12 ? 'w' : ''}">${esc(L.winner)}</span> takes it`) + `<p>${many(L.wins, 'PR')}, out of ${fmt(D.prs.length)} across ${fmt(D.repos)} repos.</p>`] }
+      late: [10.2, h1(`<span class="${L.winner.length < 12 ? 'w' : ''}">${esc(named(L.winner).replace(/^a /, 'A '))}</span> takes it`) + `<p>${many(L.wins, 'PR')}, out of ${fmt(D.prs.length)} across ${fmt(D.repos)} repos.</p>`] }
   },
   () => {
     const L = Y.langs(), n = L.names.length
@@ -54,8 +55,8 @@ const SLIDES = [
     html: h1(D.median < 60 ? 'Blink and it merged' : D.median < 1440 ? 'Merged the same day' : 'Good PRs take time')
       + `<p>You merged ${fmt(D.merged)} PRs. Half of them took ${Y.span(D.median)} or less${D.fast ? `, and ${fmt(D.fast)} took less than five minutes` : ''}.</p>` },
   () => D.added > 0 && { id: 'lines', bg: '#073b3a', ink: '#eafff6', rot: [.4, -.6], sec: 10, L: Y.lines(), drop: 26,
-    html: num(D.added) + `<p>${D.added === 1 ? 'line' : 'lines'} added in merged PRs.${D.merged > 1 ? ` One PR in ${esc(short(big.r))} was ${Math.max(1, Math.round(big.added / D.added * 100))}% of that.` : ''}</p>`
-      + key([['#4be07a', 'Added'], ['#ffe14d', `${short(big.r)} #${big.n}`], ['#ff6b57', 'Deleted']]) },
+    html: num(D.added) + `<p>${D.added === 1 ? 'line' : 'lines'} added in merged PRs.${D.merged > 1 ? ` One PR in ${esc(named(short(big.r)))} was ${Math.max(1, Math.round(big.added / D.added * 100))}% of that.` : ''}</p>`
+      + key([['#4be07a', 'Added'], ['#ffe14d', big.n ? `${short(big.r)} #${big.n}` : 'That PR'], ['#ff6b57', 'Deleted']]) },
   () => D.people.length > 0 && { id: 'people', bg: '#c5b5ff', ink: '#1f0b4d', rot: [-.35, .2], sec: 10, L: Y.people(),
     html: h1(`You reviewed ${many(D.people.length, 'person', 'people')}`)
       + (D.people.length > 1 ? `<p>${many(D.reviews, 'PR')} of theirs passed your desk.${top[1] > D.people[1][1] ? ` ${esc(top[0])} sent the most, with ${top[1]}.` : ''}</p>` : `<p>${many(top[1], 'PR')} from ${esc(top[0])} passed your desk.</p>`) },

@@ -31,6 +31,8 @@ If a bot commits under your name, list its repos in `config.json` and those comm
 
 Your data goes from GitHub to your computer and nowhere else. `dist/index.html` includes the names of your private repos and the titles of your PRs, so think before you share it. The image from "Save image" has only your name, totals and type.
 
+To put yours on the internet, build it with `PUBLIC=1 npm run build`. That takes out private repo names, private PR titles and anyone you only reviewed in private repos.
+
 ## Working on it
 
     npm run build                         # rebuild without downloading again

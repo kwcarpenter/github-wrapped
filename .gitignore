@@ -6,3 +6,4 @@ dist/
 shots/
 __pycache__/
 *.log
+dist-public/
