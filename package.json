@@ -1,0 +1,17 @@
+{
+  "name": "github-wrapped",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Your year on GitHub, drawn with one cube per contribution",
+  "scripts": {
+    "wrapped": "python3 fetch.py && python3 prepare.py && node build.mjs",
+    "build": "python3 prepare.py && node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.187.0"
+  }
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>GitHub Wrapped</title>
+<style>
+@font-face{font-family:Archivo;src:url(data:font/woff2;base64,FONT_EXT_DATA) format("woff2");font-weight:100 900;font-stretch:62% 125%;unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:Archivo;src:url(data:font/woff2;base64,FONT_DATA) format("woff2");font-weight:100 900;font-stretch:62% 125%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:Archivo,sans-serif;color:var(--ink);background:var(--bg);transition:background-color .7s,color .5s;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
+canvas.drag{cursor:grabbing}
+#bars{position:fixed;z-index:4;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;display:flex;gap:4px}
+#bars button{flex:1;height:24px;padding:10px 0;border:0;background:none;cursor:pointer}
+#bars i{display:block;height:4px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+#bars b{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+#ctl{position:fixed;z-index:4;right:12px;top:calc(40px + env(safe-area-inset-top));display:flex}
+#ctl button{width:44px;height:44px;border:0;background:none;color:inherit;cursor:pointer;padding:12px}
+#ctl svg{width:20px;height:20px;fill:currentColor;display:block}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
+#text{position:fixed;z-index:2;pointer-events:none;left:clamp(22px,5vw,88px);top:0;bottom:0;width:min(40vw,640px);display:flex;flex-direction:column;justify-content:center}
+h1{font-weight:900;font-stretch:108%;font-size:clamp(44px,min(6.2vw,12vh),112px);line-height:.92;letter-spacing:-.025em;text-wrap:balance;overflow-wrap:break-word;animation:wide .9s cubic-bezier(.16,1,.3,1) both}
+h1.num{white-space:nowrap;font-size:clamp(50px,min(calc(46vw/var(--len)),20vh),172px);font-variant-numeric:tabular-nums}
+h1.name{font-size:min(calc(57vw/var(--long)),6.2vw,12vh,96px)}.w{white-space:nowrap}
+#text p{font-size:clamp(17px,1.55vw,25px);line-height:1.35;font-weight:550;margin-top:1.1em;max-width:30em;text-wrap:pretty;animation:up .7s .35s cubic-bezier(.16,1,.3,1) both}
+#text dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:20px 34px;margin-top:30px;animation:up .7s .35s both}
+dt{font-size:14px;font-weight:600;margin-top:4px}
+dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+dd{font-size:clamp(25px,2.5vw,42px);font-weight:900;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:10px;margin-top:32px;pointer-events:auto;animation:up .7s .5s both}
+.acts button{font:700 16px Archivo,sans-serif;height:48px;padding:0 22px;border-radius:8px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer;white-space:nowrap}
+.acts button:first-child{background:var(--ink);color:var(--bg)}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:24px;font-size:15px;font-weight:650;animation:up .7s .5s both}
+.key span{display:flex;align-items:center;gap:7px}
+.key i{width:13px;height:13px;border-radius:2px}
+@keyframes wide{from{font-stretch:62%;opacity:0;transform:translateY(24px)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+#labels{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;transition:opacity .4s}
+#labels span{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+#labels .big{font-size:clamp(22px,2.4vw,38px);font-weight:900;font-stretch:108%}
+#labels .onDark{color:#eafff0;text-align:center}#labels .pill{padding:4px 8px;border-radius:6px;background:#1f0b4d;color:#fff;text-align:center}#labels .month{font-size:clamp(44px,6vw,96px)}
+#tip{position:fixed;z-index:5;left:0;top:0;max-width:300px;padding:9px 12px;border-radius:7px;background:#101312;color:#fff;font-size:14px;line-height:1.35;pointer-events:none;opacity:0}
+#tip b{display:block}
+@media (max-aspect-ratio:1/1){
+ #text{left:22px;right:22px;width:auto;bottom:auto;top:calc(82px + env(safe-area-inset-top));display:block}
+ h1{font-size:clamp(38px,min(12.4vw,8vh),92px)}
+ h1.num{font-size:min(calc(118vw/var(--len)),13vh,170px)}
+ h1.name{font-size:min(calc(130vw/var(--long)),14vw,8vh,92px)}
+ #labels .extra{display:none}
+ #text p{font-size:clamp(16px,min(4.4vw,2.6vh),26px);margin-top:.8em}
+ #text dl{gap:14px 26px;margin-top:20px}
+ .acts{margin-top:22px}.key{margin-top:14px;font-size:14px;gap:6px 14px}
+ #labels span{font-size:12px}#labels .big{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){h1,#text *{animation:none!important}body{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="labels"></div>
+<nav id="bars" aria-label="Slides"></nav>
+<div id="ctl"><button id="pause" aria-label="Pause"></button></div>
+<main id="text" aria-live="polite"></main>
+<div id="tip"></div>
+<script type="module">/*SCRIPT*/</script>
+</body>
+</html>
